@@ -58,7 +58,7 @@ In Minecraft Java on the same PC, connect to:
 
 Do not copy a plugin into `plugins\\` yet. **NexPractice is the leading candidate for a disposable local test**, not a production-approved plugin. Its source audit found useful arena-copy safeguards, input validation, recovery handling and queue quit handling, but Paper 26.3 compatibility still needs a clean build and real runtime tests.
 
-A manual GitHub Actions workflow is prepared at [Build NexPractice test artifact](https://github.com/ItsElarumi/vexarion-network/actions/workflows/build-nexpractice.yml). It pins the upstream source commit, explicitly pins the FAWE compile dependencies, and uploads a checksum-identified artifact only if the build succeeds. The workflow has not yet been run; no plugin JAR is available yet.
+The first manual GitHub Actions build succeeded: [run 46879933092](https://github.com/ItsElarumi/vexarion-network/actions/runs/46879933092). It pins the upstream source commit and explicitly pins the FAWE compile dependencies. The uploaded artifact is [nexpractice-1.0.0-paper-26.3-test](https://github.com/ItsElarumi/vexarion-network/actions/runs/46879933092), retained until 2026-12-16. The JAR SHA-256 is recorded in the [Practice audit](https://github.com/ItsElarumi/vexarion-network/blob/main/docs/PRACTICE_PLUGIN_AUDIT.md). This is a successful compile/package only: it has not been enabled on Paper 26.3, dynamically tested or malware-scanned. Do not install it on a shared world or production server.
 
 PvP+ is **not approved for live/shared-world use** because its reviewed arena snapshot path does not preserve block-entity state and its match lifecycle has additional concerns. Do not use it as the first candidate.
 
