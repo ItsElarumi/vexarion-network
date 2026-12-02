@@ -1,0 +1,110 @@
+name: Build NexPractice test artifact
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nexpractice-test-build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build pinned NexPractice source
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out VEXARION build instructions
+        uses: actions/checkout@v6.0.3
+
+      - name: Check out pinned NexPractice source
+        uses: actions/checkout@v6.0.3
+        with:
+          repository: vqq513/NexPractice
+          ref: bc88812c66d0244c846622dc3843ee91a0fbde27
+          path: upstream/NexPractice
+          persist-credentials: false
+
+      - name: Set up JDK 21 for the plugin build
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up pinned Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '9.3.0'
+
+      - name: Apply explicit FAWE compile versions
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          build_file = Path("upstream/NexPractice/build.gradle")
+          source = build_file.read_text(encoding="utf-8")
+
+          replacements = {
+              "compileOnly 'com.fastasyncworldedit:FastAsyncWorldEdit-Core'":
+                  "compileOnly 'com.fastasyncworldedit:FastAsyncWorldEdit-Core:2.16.3'",
+              "compileOnly('com.fastasyncworldedit:FastAsyncWorldEdit-Bukkit') { transitive = false }":
+                  "compileOnly('com.fastasyncworldedit:FastAsyncWorldEdit-Bukkit:2.16.3') { transitive = false }",
+          }
+
+          for old, new in replacements.items():
+              count = source.count(old)
+              if count != 1:
+                  raise SystemExit(f"Expected exactly one occurrence of {old!r}; found {count}. Refusing to patch.")
+              source = source.replace(old, new)
+
+          build_file.write_text(source, encoding="utf-8")
+          PY
+
+      - name: Verify resolved FAWE versions
+        working-directory: upstream/NexPractice
+        shell: bash
+        run: |
+          set -o pipefail
+          gradle --no-daemon dependencyInsight --dependency FastAsyncWorldEdit-Core --configuration compileClasspath | tee ../../fawe-core-resolution.txt
+          gradle --no-daemon dependencyInsight --dependency FastAsyncWorldEdit-Bukkit --configuration compileClasspath | tee ../../fawe-bukkit-resolution.txt
+          grep -q '2.16.3' ../../fawe-core-resolution.txt
+          grep -q '2.16.3' ../../fawe-bukkit-resolution.txt
+
+      - name: Build plugin and run project checks
+        working-directory: upstream/NexPractice
+        run: gradle --no-daemon clean build
+
+      - name: Create build manifest and checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          JAR="upstream/NexPractice/build/libs/NexPractice-1.0.0.jar"
+          test -f "$JAR"
+          {
+            echo "Project: vqq513/NexPractice"
+            echo "Source commit: bc88812c66d0244c846622dc3843ee91a0fbde27"
+            echo "Gradle: 9.3.0"
+            echo "Build JDK: Temurin 21"
+            echo "Runtime target: Java 21 bytecode; test server runtime remains Java 25"
+            echo "FAWE Core compile dependency: 2.16.3"
+            echo "FAWE Bukkit compile dependency: 2.16.3 (transitive disabled)"
+            echo "Build command: gradle --no-daemon clean build"
+            echo "Artifact: NexPractice-1.0.0.jar"
+            echo "SHA-256:"
+            sha256sum "$JAR"
+          } > build-metadata.txt
+
+      - name: Upload test artifact and resolution reports
+        uses: actions/upload-artifact@v5
+        with:
+          name: nexpractice-1.0.0-paper-26.3-test
+          path: |
+            upstream/NexPractice/build/libs/NexPractice-1.0.0.jar
+            build-metadata.txt
+            fawe-core-resolution.txt
+            fawe-bukkit-resolution.txt
+          if-no-files-found: error
+          retention-days: 14
