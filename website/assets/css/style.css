@@ -1,0 +1,13 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+:root{color-scheme:dark;--bg:#10131C;--red:#E34B48;--steel:#252B38;--white:#F1F2F4;--muted:#AAB1C0}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--white);font-family:Inter,system-ui,sans-serif;line-height:1.6}
+.topbar{max-width:1120px;margin:auto;padding:22px 6%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #303542}
+.brand{display:flex;gap:10px;align-items:center;color:var(--white);text-decoration:none;font:700 16px 'Space Grotesk',sans-serif;letter-spacing:.08em}.brand small{display:block;color:var(--red);font-size:9px;letter-spacing:.24em}
+nav{display:flex;gap:24px}nav a{color:var(--muted);text-decoration:none;font-size:13px}nav a:hover{color:var(--white)}
+.hero{min-height:590px;padding:130px 8% 90px;max-width:1120px;margin:auto;background:radial-gradient(ellipse at 82% 30%,#e34b4819,transparent 40%)}
+.eyebrow{color:var(--red);font-size:11px;font-weight:700;letter-spacing:.22em}
+h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;line-height:1.08}h1{font-size:clamp(42px,7vw,78px);letter-spacing:-.055em;margin:22px 0}h1 span,.about h2 span{color:var(--red)}
+.intro{max-width:520px;color:var(--muted);font-size:17px}.cta{display:inline-block;margin-top:24px;padding:14px 20px;background:var(--red);color:white;text-decoration:none;font-weight:700;font-size:12px;letter-spacing:.08em;border-radius:4px}.status-note{font-size:12px;color:var(--muted);margin-top:18px}
+.section{max-width:1120px;margin:auto;padding:76px 8%}.section h2{font-size:clamp(32px,5vw,52px);margin:12px 0 28px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.cards article{background:var(--steel);padding:24px;border:1px solid #343b4a;border-radius:8px}.cards h3{font-size:24px}.cards p,.section>p:not(.eyebrow){color:var(--muted)}.cards b{font-size:10px;letter-spacing:.15em;color:var(--red)}.about{border-top:1px solid #303542;border-bottom:1px solid #303542}.about>p:last-child{max-width:650px}
+footer{padding:32px 8%;text-align:center;color:var(--muted);font-size:11px;border-top:1px solid #303542}
+@media(max-width:650px){.topbar{align-items:flex-start;gap:18px;flex-direction:column}nav{gap:16px;flex-wrap:wrap}.hero{padding-top:90px;min-height:520px}.cards{grid-template-columns:1fr}.section{padding-top:56px;padding-bottom:56px}}
