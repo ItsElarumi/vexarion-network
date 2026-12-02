@@ -18,3 +18,15 @@ secrets/
 build/
 server/
 VEXARION-DEV/
+
+# Additional credential and local backup formats
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.secret
+*.backup
+*.bak
+*.dump
