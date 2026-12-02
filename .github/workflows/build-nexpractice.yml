@@ -17,10 +17,10 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Check out VEXARION build instructions
-        uses: actions/checkout@v6.0.3
+        uses: actions/checkout@v7.0.1
 
       - name: Check out pinned NexPractice source
-        uses: actions/checkout@v6.0.3
+        uses: actions/checkout@v7.0.1
         with:
           repository: vqq513/NexPractice
           ref: bc88812c66d0244c846622dc3843ee91a0fbde27
@@ -28,7 +28,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up JDK 21 for the plugin build
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
@@ -89,6 +89,7 @@ jobs:
             echo "Project: vqq513/NexPractice"
             echo "Source commit: bc88812c66d0244c846622dc3843ee91a0fbde27"
             echo "Gradle: 9.3.0"
+            echo "Shadow plugin: 9.6.1"
             echo "Build JDK: Temurin 21"
             echo "Runtime target: Java 21 bytecode; test server runtime remains Java 25"
             echo "FAWE Core compile dependency: 2.16.3"
@@ -100,7 +101,7 @@ jobs:
           } > build-metadata.txt
 
       - name: Upload test artifact and resolution reports
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: nexpractice-1.0.0-paper-26.3-test
           path: |
