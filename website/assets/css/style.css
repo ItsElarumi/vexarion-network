@@ -158,11 +158,12 @@ h1{font-size:clamp(66px,10.5vw,142px);line-height:.77;letter-spacing:-.025em;mar
   .button{min-height:48px;padding:0 17px}
   .brand img{width:36px;height:36px}
   .brand-name{font-size:19px}
-  .main-nav{order:3;width:100%;justify-content:space-between;gap:10px;padding-top:12px;border-top:1px solid #2d2934}
-  .main-nav a{font-size:9px}
-  .nav-cta{margin-left:auto;font-size:8px;padding:10px}
   .hero{min-height:650px;padding:82px 24px 75px;align-items:flex-start}
-  .hero-art{width:85vw;right:-35%;top:56%;opacity:.28}
+  .hero-art{width:78vw;right:-48%;top:62%;opacity:.16;pointer-events:none}
+  .hero-actions{flex-direction:column;align-items:flex-start;gap:12px}
+  .hero-actions .button{max-width:100%;width:fit-content}
+  .hero-actions .button-primary{min-width:min(100%,280px);justify-content:space-between}
+  .hero-actions .button-ghost{min-width:0}
   h1{font-size:clamp(66px,17vw,100px);margin-top:24px}
   .hero-copy{font-size:13px;max-width:390px}
   .hero-edge{right:16px;bottom:20px}
