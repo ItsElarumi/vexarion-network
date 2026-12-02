@@ -102,7 +102,7 @@ NEXT STEPS
 6. Keep this server private. Do not open ports or disable online-mode.
 
 PLUGIN
-No plugin has been installed. Do not install PvP+ until its exact 26.3 release is obtained from the official Modrinth project and its arena block-entity restoration issue has been resolved or conclusively tested.
+No plugin has been installed. NexPractice is the leading candidate for disposable local testing only after its reproducible CI build succeeds and all required dependencies pass Paper 26.3 runtime checks. Do not use it on a shared world. PvP+ remains blocked for live/shared-world use pending its arena block-entity restoration and match-lifecycle issues.
 
 This directory is disposable development data. It is not part of the Git repository.
 "@ | Set-Content -Encoding UTF8 (Join-Path $Root "README-FIRST.txt")
