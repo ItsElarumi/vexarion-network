@@ -20,6 +20,8 @@ a{color:inherit}
 .skip-link:focus{top:12px}
 .site-shell{max-width:1600px;margin:0 auto;overflow:hidden;background:var(--bg)}
 .topbar{height:88px;padding:0 clamp(22px,6vw,94px);display:flex;align-items:center;justify-content:space-between;gap:28px;border-bottom:1px solid var(--line);position:relative;z-index:10;background:#101018ed}
+.nav-menu{display:contents}
+.menu-toggle{display:none}
 .brand{display:flex;align-items:center;gap:12px;text-decoration:none}
 .brand img{width:42px;height:42px;object-fit:contain}
 .brand-name{font:800 22px/1 var(--display);letter-spacing:.08em}
@@ -138,7 +140,22 @@ h1{font-size:clamp(66px,10.5vw,142px);line-height:.77;letter-spacing:-.025em;mar
 }
 @media(max-width:640px){
   html{scroll-padding-top:20px}
-  .topbar{height:auto;min-height:76px;padding:15px 20px;flex-wrap:wrap;gap:14px}
+  .topbar{height:auto;min-height:76px;padding:15px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+  .nav-menu{order:3;position:static;display:block;margin-left:auto}
+  .menu-toggle{display:inline-flex;align-items:center;gap:9px;min-height:38px;padding:0 12px;border:1px solid #51404a;color:var(--white);font:800 9px var(--body);letter-spacing:.14em;list-style:none;cursor:pointer}
+  .menu-toggle::-webkit-details-marker{display:none}
+  .menu-toggle:after{content:"+";color:var(--red);font-size:16px;line-height:1}
+  .nav-menu[open] .menu-toggle:after{content:"−"}
+  .main-nav{display:none;position:absolute;top:100%;left:0;right:0;z-index:12;width:100%;padding:14px 20px 18px;background:#14131c;border-top:1px solid #35313d;border-bottom:1px solid #51404a;box-shadow:0 18px 30px #0008;grid-template-columns:repeat(2,minmax(0,1fr));gap:0}
+  .nav-menu[open] .main-nav{display:grid}
+  .main-nav a{display:flex;align-items:center;min-height:44px;padding:8px 10px;font-size:10px;letter-spacing:.12em;border-bottom:1px solid #2d2934}
+  .main-nav a:last-child{grid-column:1/-1}
+  .nav-cta{order:2;margin-left:auto;font-size:8px;padding:10px}
+  .brand{min-width:0}
+  .eyebrow{font-size:9px;letter-spacing:.16em;line-height:1.8}
+  .eyebrow-line{margin-right:8px}
+  .hero-actions{gap:14px}
+  .button{min-height:48px;padding:0 17px}
   .brand img{width:36px;height:36px}
   .brand-name{font-size:19px}
   .main-nav{order:3;width:100%;justify-content:space-between;gap:10px;padding-top:12px;border-top:1px solid #2d2934}
