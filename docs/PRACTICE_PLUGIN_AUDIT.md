@@ -238,4 +238,16 @@ The workflow file has been committed and fetch-verified, but no workflow run has
 
 In the VEXARION GitHub repository, open **Actions → Build NexPractice test artifact → Run workflow**. Wait for the job to complete. If successful, download the artifact named `nexpractice-1.0.0-paper-26.3-test` from that run and verify the SHA-256 in `build-metadata.txt`. Do not commit the JAR or dependency binaries into the public source repository.
 
+## CI workflow follow-up review — 2026-12-02
+
+The reproducible build workflow was reviewed against the upstream NexPractice Gradle configuration and current GitHub Actions releases.
+
+- NexPractice uses Gradle 9.3.0 in its wrapper properties. The wrapper JAR was not available through the repository file endpoint, so CI provisions Gradle 9.3.0 directly rather than invoking the wrapper.
+- The upstream build pins GradleUp Shadow 8.3.10. The CI-only source patch updates this to Shadow 9.6.1, whose published compatibility range includes Gradle 9.2 and later; this avoids pairing the older plugin with Gradle 9.3.0. The original upstream repository is not modified.
+- The upstream build's `build` task depends on `shadowJar`, and the task sets the shaded artifact classifier to the empty string. The expected installable output is therefore `build/libs/NexPractice-1.0.0.jar`; the plain JAR has the `plain` classifier.
+- CI uses JDK 21 for compilation because upstream sets Java toolchain/release 21. This does not replace Java 25 as the required Paper 26.3 server runtime.
+- GitHub Actions references were refreshed to checkout 7.0.1, setup-java 6.2.0 and upload-artifact 7.0.2; Gradle setup-gradle remains on major 6. The build workflow grants only `contents: read`, disables persisted checkout credentials, and uses the basic Gradle cache provider.
+- Action references currently use release tags, not full commit-SHA pins. For stronger supply-chain immutability, pin each third-party action to a verified full commit SHA or adopt GitHub's workflow dependency lockfile protection before treating this as production CI.
+
+The CI workflow is still manual-only. No workflow run or artifact has been verified from this chat. The build must pass, and the resulting plugin must still pass the local Paper 26.3 runtime acceptance tests.
 
