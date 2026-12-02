@@ -251,3 +251,37 @@ The reproducible build workflow was reviewed against the upstream NexPractice Gr
 
 The CI workflow is still manual-only. No workflow run or artifact has been verified from this chat. The build must pass, and the resulting plugin must still pass the local Paper 26.3 runtime acceptance tests.
 
+## First reproducible NexPractice build — SUCCESS — 2026-12-02
+
+GitHub Actions run **46879933092** completed successfully (workflow run #1, `workflow_dispatch`, commit `afbaabf32ad903328996733eecc7476bb04893ca7ea9f6e051e8eeb179364200`).
+
+All job steps completed successfully:
+- Checkout VEXARION instructions and pinned upstream source.
+- Set up Temurin JDK 21 and Gradle 9.3.0.
+- Apply guarded Shadow 9.6.1 and FAWE 2.16.3 build overrides.
+- Resolve FAWE Core and Bukkit to exactly 2.16.3 (both reports show BOM 1.56's 2.15.0 constraint upgraded to 2.16.3).
+- Run `gradle clean build`.
+- Generate metadata/checksum and upload the artifact.
+
+Artifact:
+- Name: `nexpractice-1.0.0-paper-26.3-test`
+- Artifact ID: `15600449756`
+- Size: 7,166,076 bytes (ZIP)
+- GitHub artifact ZIP SHA-256: `1d521d6dd537490bd32d55a59fbf098ad36cbb486fc3e0d7dbd784ccb28758b0`
+- Expiry: 2026-12-16 12:21 UTC (14-day retention)
+- Plugin JAR: `NexPractice-1.0.0.jar`
+- Plugin JAR size: 7,764,504 bytes
+- Plugin JAR SHA-256: `ba56eb7aced97b8787ff79f6c54290f3b94b104ee013c8b4cdc078d352a06828`
+
+Downloaded artifact inspection confirmed:
+- ZIP integrity passes Python's archive read/CRC checks.
+- The JAR contains `plugin.yml`, main class `com.vprac.VpracPlugin`, version `1.0.0`.
+- Declared hard dependencies: PacketEvents, PlaceholderAPI, FastAsyncWorldEdit; FancyHolograms is optional.
+- Class files include Java 21 bytecode (major 65) and older dependency classes.
+- The JAR does not contain nested dependency JARs; required plugins must be installed separately.
+
+This is a successful reproducible **compile/package** result, not a runtime compatibility or malware-clean verdict. No Paper server was started, no plugin was enabled, and no malware scanner or dynamic security test was run. Keep this JAR in quarantine until the isolated Paper 26.3 test and dependency checks pass.
+
+Run: https://github.com/ItsElarumi/vexarion-network/actions/runs/46879933092
+Artifact: https://github.com/ItsElarumi/vexarion-network/actions/runs/46879933092
+
