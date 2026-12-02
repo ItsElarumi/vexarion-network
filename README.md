@@ -24,5 +24,3 @@ Public website and planning repository. The local Paper prototype is prepared bu
 
 ## Safety
 Never commit credentials, forwarding secrets, API tokens, player personal data or production database dumps.
-
-Cloudflare Pages deployment check.
