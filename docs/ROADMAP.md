@@ -17,7 +17,7 @@
 - [x] Complete preliminary PvP plugin compatibility/source-sampling audit
 - [x] Prepare checksum-verified local Paper bootstrap script and Windows setup guide
 - [x] Prepare reproducible NexPractice CI build workflow and dependency pins
-- [ ] Run the NexPractice CI build and verify the artifact checksum
+- [x] Run the NexPractice CI build and verify the artifact checksum (run 46879933092; JAR SHA-256 recorded in the Practice audit)
 - [ ] Install/select Java 25 on the development PC
 - [ ] Run the local Paper server and verify local client connection
 - [ ] Verify required dependencies and NexPractice on Paper 26.3
