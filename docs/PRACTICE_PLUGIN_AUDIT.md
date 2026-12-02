@@ -11,7 +11,7 @@
 | Candidate | Strengths | Concerns | Decision |
 |---|---|---|---|
 | [PvP+](https://modrinth.com/plugin/pvp-plus-plugin) | MIT; Paper 26.3 build configuration; duels, parties, queues, kits, arena snapshots and spectating; comparatively small dependency footprint | README requirements are stale (says Paper 1.21.1 / Java 21); stats, fight history, leaderboards, ranked/ELO queues and kit editor are explicitly listed as planned; static code review found an arena snapshot implementation that stores BlockData only, despite README claiming tile-entity/block-state restoration | **First candidate for isolated prototype testing**, only after arena reset issue is resolved or test proves safe |
-| [NexPractice](https://modrinth.com/project/K3LSGWqg) | MIT; explicit Paper 1.21.11–26.3 support; duels, queues, parties, tournaments, Crystal kit, stats, leaderboards, multiple arena instances and storage backends | Beta; repository showed only 2 commits at audit time and Modrinth showed low early adoption; requires PacketEvents, PlaceholderAPI and FAWE; more dependencies and integration surface | Keep as **feature-rich alternative**; do not use on a public server before deeper review and testing |
+| [NexPractice](https://modrinth.com/project/K3LSGWqg) | MIT; explicit Paper 1.21.11–26.3 support; source includes bounded arena snapshots, instance reservations, copy rollback and startup recovery; queues, duels, parties, tournaments, Crystal kit, stats and leaderboards | Beta; requires PacketEvents, PlaceholderAPI and FAWE; entity copying is disabled in arena schematics; join flow clears player inventory and changes world respawn rules; substantial dependency and integration surface | **Leading candidate for isolated local testing**, after exact dependency compatibility and runtime behaviour are verified; not production-approved |
 
 ## Candidate findings
 
@@ -61,11 +61,12 @@ Concerns:
 
 ## Preliminary recommendation
 
-1. Use **PvP+ as the first disposable test candidate**, not as an approved production dependency. Its simpler dependency footprint makes the initial test easier to isolate.
-2. Treat its arena snapshot/block-entity discrepancy as a blocker. Test chests, signs, containers, banners, item frames and other stateful blocks. Do not use destructible live maps until restoration is proven.
-3. Keep NexPractice as a fallback if built-in stats, progression and tournaments become more important than dependency simplicity. Its beta status and required integrations need extra scrutiny.
-4. Do not install both together; they overlap in commands, combat lifecycle and arena management.
-5. Do not install either on a public network or production host during this audit.
+1. Use **NexPractice as the leading disposable local test candidate**, not as an approved production dependency. Its arena manager has substantially stronger safeguards in the reviewed source: bounded snapshot volume, validated IDs, physical-instance reservations, destination backups, rollback paths and startup recovery before matchmaking.
+2. Keep the test on a dedicated Practice server/world. NexPractice clears inventory on player join and applies the immediate-respawn gamerule to every loaded world; do not install it into an existing survival network without isolating those side effects.
+3. Verify exact PacketEvents, PlaceholderAPI and FastAsyncWorldEdit builds against the chosen Paper 26.3 build. The source uses a BOM-managed FAWE dependency, so record the resolved dependency versions when building.
+4. Arena schematics explicitly exclude entities. Test whether VEXARION's intended maps rely on armor stands, item frames or other entity decorations, and plan a separate restoration mechanism if they do.
+5. Keep PvP+ as a rejected/blocked alternative until its snapshot, inventory and disconnect issues are fixed. Do not install both plugins together.
+6. Do not install either on a public network or production host during this audit.
 
 ## Required local acceptance tests
 
@@ -125,4 +126,58 @@ It may still be used for a disposable, empty-inventory local prototype only if t
 - [plugin.yml](https://github.com/Tutla-Studios/PvP-Plus/blob/master/src/main/resources/plugin.yml)
 - [ArenaCommand.java](https://github.com/Tutla-Studios/PvP-Plus/blob/master/src/main/java/net/tutla/pvpPlus/commandSystem/command/ArenaCommand.java)
 - [KitSerializer.java](https://github.com/Tutla-Studios/PvP-Plus/blob/master/src/main/java/net/tutla/pvpPlus/kit/KitSerializer.java)
+
+## NexPractice deeper source review — 2026-12-02
+
+The current `main` source was reviewed for arena lifecycle, match lifecycle, permissions, dependencies and server-side effects. Files inspected include `ArenaManager.java`, `ArenaData.java`, `QueueManager.java`, `Match.java`, `MatchReportManager.java`, `VpracPlugin.java`, `KitManager.java`, `build.gradle`, `plugin.yml` and the default `config.yml`.
+
+### Positive source-level controls
+
+- **Input validation:** arena and kit IDs use an allowlist of 1–32 letters, digits, underscores and hyphens. This is safer than PvP+'s unchecked names being used in file paths.
+- **Arena size cap:** snapshot capture rejects empty/invalid regions and regions larger than 2,000,000 blocks.
+- **Instance limits and collision checks:** physical copies are capped at 32; placement checks the world border and horizontal overlap against registered arena instances.
+- **Reservation model:** matches reserve a unique physical instance key, not merely the template ID, allowing concurrent matches without selecting the same copy.
+- **Copy transaction safeguards:** before creating a copy, the manager persists a pending marker and saves a schematic of the destination's original blocks. Failed copy operations attempt rollback; if rollback fails, the backup is retained and the instance is tracked as disabled rather than silently reused.
+- **Startup recovery:** arena instances are restored from their baseline schematic before matchmaking is released. Missing worlds/snapshots are deferred and retried; failed restores leave arenas unavailable rather than silently enabling them.
+- **Match disconnect handling:** `QueueManager.handleQuit` removes queue state and routes an active match through the normal forfeit/finish path. The inspected solo match flow checks participant online state during round transitions.
+- **Granular admin permissions:** `plugin.yml` defines separate operator-default permissions for kits, arenas, arena menus, lobby, special-item grants, coins, scoreboard administration, tournaments and holograms.
+- **Local stats by default:** the shipped configuration uses the local `server` statistics backend. MySQL and MongoDB are optional; do not enable them without setting real credentials and protecting `config.yml`.
+
+### Deployment caveats and unresolved risks
+
+| Severity | Finding | Impact / required action |
+|---|---|---|
+| **High — isolation required** | The `onJoin` handler clears the player's inventory, armour and offhand, resets game mode and gives Practice lobby items. | This is consistent with a dedicated Practice server, but unsafe on a shared survival server. Treat NexPractice as a standalone game server with no valuable survival inventory. |
+| **High — world-wide side effect** | The default `respawn.immediate-respawn` setting is true and is applied as a gamerule to every loaded world. | It affects all players in those worlds, not just NexPractice match participants. Keep the instance dedicated or explicitly assess every world before enabling. |
+| **Medium — entity restoration** | Arena snapshot and copy operations call `ForwardExtentCopy.setCopyingEntities(false)`. | Blocks are copied through WorldEdit Sponge schematics, but entities such as armor stands and item frames are not included in those copies. Test map requirements and restore decorative entities separately if needed. |
+| **Medium — dependency supply chain** | The plugin hard-depends on PacketEvents, PlaceholderAPI and FastAsyncWorldEdit. The Gradle build uses a FAWE BOM to resolve FAWE modules. | Pin and record exact compatible dependency artifacts for the target Paper build. Review each dependency's provenance, release and security posture; do not use a random rehosted JAR. |
+| **Medium — version verification** | The descriptor declares API version 1.21.11 and the build compiles against Paper API 1.21.11 with Java 21 bytecode, while the README claims support through Paper 26.3 and Java 25 runtime. | This may be intentional for forward-compatible bytecode, but only a clean startup and feature test on the exact Paper 26.3 build can establish compatibility. |
+| **Medium — operational complexity** | Arena snapshots, physical copies, statistics, tournaments, cosmetics, packet hooks and optional integrations make this a much larger system than PvP+. | More code and dependencies increase the test surface. Start with one arena, one kit, one queue and two test accounts; disable optional integrations until the core works. |
+| **Low/Medium — configuration hygiene** | Default MySQL credentials contain placeholder values such as `change-me`; MongoDB URI is unauthenticated localhost. | The default backend is local YAML, so these are not used unless the backend is changed. Never switch to a remote database with the sample values. |
+
+### Revised candidate comparison
+
+NexPractice is now the stronger source-reviewed candidate for VEXARION's longer-term Practice requirements. Its arena management is materially more defensive than PvP+'s simple BlockData snapshot implementation, and its inspected match flow explicitly handles disconnects. However, its feature breadth comes with a larger dependency and operational footprint.
+
+**Current recommendation:** test NexPractice first on the disposable local Paper server, with only required dependencies and optional integrations disabled. Keep the server isolated and use a disposable world. Do not treat source review as proof of runtime safety or Paper 26.3 compatibility.
+
+### Required NexPractice acceptance tests
+
+- [ ] Obtain PacketEvents, PlaceholderAPI and FAWE only from their official release sources; record exact versions and checksums.
+- [ ] Confirm the resolved FAWE modules and all transitive dependencies; build from a clean checkout and record the Gradle output.
+- [ ] Start on the exact Paper 26.3 build and verify clean enable/disable with no missing API or packet errors.
+- [ ] Confirm the default YAML statistics backend works without configuring MySQL or MongoDB.
+- [ ] Verify inventory clearing and lobby-item behaviour on join, quit, reconnect, death, forfeit and server restart. Use only disposable test accounts/inventories.
+- [ ] Confirm immediate-respawn behaviour is acceptable in every loaded world.
+- [ ] Capture and restore chests, shulkers, signs, banners, beds and other block entities; compare contents and block states before and after.
+- [ ] Verify entity decorations are intentionally excluded or restored separately.
+- [ ] Create multiple copies; confirm no overlap, no shared reservations and safe rollback when a copy operation is interrupted.
+- [ ] Interrupt startup recovery and copy operations in a disposable environment; verify backups remain recoverable and unavailable arenas do not enter matchmaking.
+- [ ] Disconnect during queue, initial countdown, active combat, round transition, BedFight respawn, spectator mode and tournament registration.
+- [ ] Test permission denial for non-op accounts and every staff permission group.
+- [ ] Measure memory, tick time and disk use with the local PC's resource limits before increasing arena volume or copy count.
+
+### Scope and limitations
+
+This remains a static source review. No NexPractice JAR or dependency JAR has been downloaded or executed; no Gradle build, malware scan, runtime test, penetration test or Paper 26.3 integration test has been performed. Maintainer compatibility claims are not a substitute for testing the exact release combination.
 
