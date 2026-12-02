@@ -181,3 +181,40 @@ NexPractice is now the stronger source-reviewed candidate for VEXARION's longer-
 
 This remains a static source review. No NexPractice JAR or dependency JAR has been downloaded or executed; no Gradle build, malware scan, runtime test, penetration test or Paper 26.3 integration test has been performed. Maintainer compatibility claims are not a substitute for testing the exact release combination.
 
+## Pinned dependency plan for first local test — 2026-12-02
+
+This is a proposed test matrix, not an instruction to download/install while away from the PC. Obtain release JARs only from the linked publisher pages and verify each publisher-provided checksum where available.
+
+| Component | Proposed version | Reason / caveat | Official source |
+|---|---:|---|---|
+| Paper server | 26.3 stable, exact build + SHA-256 recorded by the existing bootstrap script | The bootstrap queries the Paper Fill API and verifies the JAR checksum. Java 25 runtime is required by the VEXARION bootstrap. | [Paper docs](https://docs.papermc.io/paper/getting-started/) |
+| PacketEvents | 2.14.0 | The 23 Sep 2026 release explicitly adds Minecraft 26.3 support; NexPractice pins this exact compile API version. | [Publisher release notes](https://packetevents.com/blog/release-2-14-0/) · [GitHub release](https://github.com/retrooper/packetevents/releases/tag/v2.14.0) |
+| PlaceholderAPI | 2.12.3 | NexPractice pins this exact compile API version. Modrinth lists 26.3 compatibility, but the GitHub/Hangar release notes describe 26.2 support and warn that Paper support there was experimental. Treat Paper 26.3 as **needs runtime verification**, not settled solely by metadata. | [Modrinth version](https://modrinth.com/plugin/placeholderapi/version/2.12.3) · [GitHub releases](https://github.com/PlaceholderAPI/PlaceholderAPI/releases) |
+| FastAsyncWorldEdit | 2.16.3 Paper build | Publisher's 21 Nov 2026 release and Modrinth version metadata list 26.3 support. Install the Paper-compatible publisher build, not a rehosted JAR. | [Publisher GitHub release](https://github.com/IntellectualSites/FastAsyncWorldEdit/releases/tag/2.16.3) · [Modrinth version](https://modrinth.com/plugin/fastasyncworldedit/version/2.16.3) |
+
+### Build reproducibility issue discovered
+
+NexPractice's `build.gradle` imports `com.intellectualsites.bom:bom-newest:1.56`, then declares FAWE Core and Bukkit compile dependencies without explicit versions. The published BOM 1.56 metadata resolves those modules to FAWE **2.15.0**, while the current publisher release for Paper 26.3 is **2.16.3**. This does not prove the plugin will fail at runtime, but it means the source build is not compiling against the same FAWE release proposed for the server. Before building NexPractice from source, inspect the resolved Gradle dependency graph and either use a BOM that manages 2.16.3 or explicitly pin both FAWE compile modules to a mutually compatible 2.16.3 release. Do not silently assume the BOM's name "newest" means it tracks the latest release.
+
+### Local installation order
+
+1. Paper 26.3 (the existing bootstrap script handles the server JAR and checksum).
+2. PacketEvents 2.14.0.
+3. FastAsyncWorldEdit 2.16.3 Paper build.
+4. PlaceholderAPI 2.12.3.
+5. NexPractice JAR built from a clean source checkout after dependency resolution is reconciled.
+
+Start once with only the three required dependencies and NexPractice; do not add FancyHolograms, PlaceholderAPI expansions, MySQL or MongoDB integrations beyond the mandatory PlaceholderAPI plugin itself. The plugin descriptor declares PacketEvents, PlaceholderAPI and FAWE as hard dependencies, so all three must load before NexPractice.
+
+### Acceptance gate
+
+- [ ] Record source URL, version, filename and SHA-256 for every JAR.
+- [ ] Inspect Gradle's resolved dependency tree; confirm FAWE Core and Bukkit compile versions match the chosen release.
+- [ ] Build NexPractice from a clean checkout with Gradle wrapper; retain build logs and the resulting JAR hash outside the public repository.
+- [ ] Confirm each dependency loads cleanly on the exact Paper 26.3 build before installing NexPractice.
+- [ ] Confirm NexPractice enables with no linkage errors, missing classes, packet errors or FAWE API errors.
+- [ ] Test PlaceholderAPI expansion registration and query the plugin's own expansions; its release metadata conflict means this is an explicit 26.3 compatibility test.
+- [ ] Restart twice and verify arena recovery completes before queues/matchmaking are enabled.
+- [ ] Keep the server bound to 127.0.0.1; no public ports, no production credentials, no valuable inventories.
+
+
