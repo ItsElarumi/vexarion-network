@@ -15,6 +15,9 @@
 ## Phase 3 — Practice prototype
 - [x] Document initial technical architecture and security baseline
 - [x] Complete preliminary PvP plugin compatibility/source-sampling audit
+- [x] Prepare checksum-verified local Paper bootstrap script and Windows setup guide
+- [ ] Install/select Java 25 on the development PC
+- [ ] Run the local Paper server and verify local client connection
 - [ ] Resolve candidate blockers and select a plugin after local testing
 - [ ] Set up local Paper server
 - [ ] Build lobby and duel arena
