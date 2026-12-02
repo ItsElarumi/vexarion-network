@@ -14,7 +14,8 @@
 
 ## Phase 3 — Practice prototype
 - [x] Document initial technical architecture and security baseline
-- [ ] Audit required PvP plugins for Minecraft/Paper 26.3 compatibility
+- [x] Complete preliminary PvP plugin compatibility/source-sampling audit
+- [ ] Resolve candidate blockers and select a plugin after local testing
 - [ ] Set up local Paper server
 - [ ] Build lobby and duel arena
 - [ ] Configure kits and match flow
