@@ -23,3 +23,5 @@ Brand and starter project scaffold. No live server, domain, Discord or MCPvP par
 
 ## Safety
 Never commit credentials, forwarding secrets, API tokens, player personal data or production database dumps.
+
+Cloudflare Pages deployment check.
