@@ -121,7 +121,13 @@ h1{font-size:clamp(66px,10.5vw,142px);line-height:.77;letter-spacing:-.025em;mar
 .console-row{display:flex;justify-content:space-between;gap:12px;padding:15px 0;border-bottom:1px solid #292631;color:#a7a2ad;font-size:9px;font-weight:700;letter-spacing:.08em}
 .console-row b{color:#d5d0d8;font-size:8px;white-space:nowrap}
 .console-row b i{display:inline-block;width:6px;height:6px;background:var(--red-dark);border-radius:50%;margin-right:6px}
-.console-bottom{padding-top:17px;color:#7d7784;font-size:8px;font-weight:800;letter-spacing:.1em}
+.console-bottom{display:flex;flex-direction:column;gap:9px;padding-top:17px;color:#7d7784;font-size:8px;font-weight:800;letter-spacing:.1em}
+.console-bottom small{color:#686270;font-size:7px;font-weight:700;letter-spacing:.12em}
+.console-row b{display:inline-flex;align-items:center}
+.console-row b i{flex:none}
+.console-live{display:inline-flex;align-items:center}
+.status-console{max-width:100%;min-width:0}
+.status-copy .eyebrow{margin-bottom:18px}
 .footer{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:30px clamp(22px,6vw,94px);border-top:1px solid var(--line);background:#0c0c12}
 .footer-brand{display:flex;align-items:center;gap:9px;text-decoration:none;font:800 18px var(--display);letter-spacing:.1em}
 .footer-brand img{object-fit:contain}
@@ -198,12 +204,16 @@ h1{font-size:clamp(66px,10.5vw,142px);line-height:.77;letter-spacing:-.025em;mar
   .values{display:grid;grid-template-columns:1fr;gap:8px;margin-top:24px;padding-top:18px}
   .values span{display:flex;align-items:center;min-height:43px;padding:0 13px;border:1px solid #3b3541;border-left:2px solid var(--red);background:#ffffff04;font-size:9px;letter-spacing:.13em}
   .values span::first-letter{color:var(--red)}
-  .status-section{padding:70px 18px}
-  .status-panel{grid-template-columns:1fr;padding:28px 20px;gap:24px}
-  .status-copy h2{font-size:59px}
-  .status-console{padding:16px 12px}
-  .console-head{font-size:7px}
-  .console-row{font-size:8px}
+  .status-section{padding:72px 16px 78px}
+  .status-panel{grid-template-columns:minmax(0,1fr);padding:27px 18px 20px;gap:27px}
+  .status-copy h2{font-size:clamp(48px,12.5vw,62px);line-height:.9;margin-bottom:19px}
+  .status-copy>p:last-child{font-size:12px;line-height:1.85}
+  .status-console{padding:17px 13px;width:100%}
+  .console-head{font-size:7px;align-items:center;flex-wrap:wrap;padding-bottom:14px}
+  .console-row{font-size:8px;padding:14px 0;align-items:center}
+  .console-row b{font-size:7px}
+  .console-bottom{font-size:7px;line-height:1.7}
+  .console-bottom small{font-size:6px;line-height:1.7}
   .footer{padding:26px 22px;gap:13px}
   .footer>p{order:3;flex-basis:100%}
 }
