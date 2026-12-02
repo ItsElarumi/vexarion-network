@@ -8,11 +8,13 @@
 - [ ] Review logo at real avatar, favicon and banner sizes
 
 ## Phase 2 — Public presence
-- [ ] Publish GitHub Pages website
+- [x] Publish GitHub Pages website
 - [ ] Create Discord and configure least-privilege roles
 - [ ] Publish rules, privacy information and support process
 
 ## Phase 3 — Practice prototype
+- [x] Document initial technical architecture and security baseline
+- [ ] Audit required PvP plugins for Minecraft/Paper 26.3 compatibility
 - [ ] Set up local Paper server
 - [ ] Build lobby and duel arena
 - [ ] Configure kits and match flow
@@ -21,18 +23,22 @@
 
 ## Phase 4 — Hybrid expansion
 - [ ] Add Crystal PvP after Practice is stable
-- [ ] Add shared player identity and statistics
+- [ ] Define shared player identity and statistics
+- [ ] Introduce Velocity when separate backends are justified
+- [ ] Test modern forwarding and backend network isolation
 - [ ] Test separate mode rules
 
 ## Phase 5 — Closed beta
+- [ ] Select test hosting using measured resource requirements
 - [ ] Invite a small tester group
 - [ ] Triage feedback and fix issues
 - [ ] Run private events
+- [ ] Test backups, restoration and incident response
 
 ## Phase 6 — Public launch
-- [ ] Select reliable hosting based on measured resource needs
-- [ ] Configure proxy and protected backends if multiple servers are required
+- [ ] Select reliable hosting and document operating costs
+- [ ] Complete security, privacy and moderation readiness checks
 - [ ] Configure domain and public server address
 - [ ] Launch and maintain a public changelog
 
-All unchecked items remain planned work, not completed services.
+All unchecked items remain planned work, not completed services. The architecture document describes a proposal, not a deployed network.
