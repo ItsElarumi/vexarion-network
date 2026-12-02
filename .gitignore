@@ -8,3 +8,13 @@ server/**/world/
 server/**/plugins/*.db
 server/**/plugins/*.sqlite
 secrets/
+
+# Local Minecraft server and build outputs
+*.jar
+*.zip
+*.db
+*.sqlite
+.gradle/
+build/
+server/
+VEXARION-DEV/
