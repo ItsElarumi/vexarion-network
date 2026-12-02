@@ -5,21 +5,22 @@
 VEXARION is an independent Minecraft PvP network focused on competitive gameplay, player progression and community.
 
 ## Project status
-Brand and starter project scaffold. No live server, domain, Discord or MCPvP partnership is implied.
+Public website and planning repository. The local Paper prototype is prepared but has not been run; no live game server, registered domain, Discord or MCPvP partnership is implied.
 
 ## Repository layout
 - `branding/logo/` — original editable SVG logo variants
 - `branding/brand-guidelines.md` — identity rules
 - `docs/` — project planning and technical notes
-- `website/` — static landing-page starter
+- `website/` — public static website
+- `dev/practice/` — local-only Paper prototype bootstrap
 
-## First development priorities
-1. Check name, domain and social availability and conflicting marks.
+## Current development priorities
+1. Complete name, domain and social availability checks before making legal or commercial claims.
 2. Review the logo at avatar, favicon and banner sizes.
-3. Publish the static website.
-4. Configure the community Discord and moderation policy.
-5. Build a local Paper Practice prototype.
-6. Add Crystal PvP after Practice is stable.
+3. Configure community channels, privacy information and moderation/appeals processes.
+4. Install/select Java 25 and run the local Paper 26.3 bootstrap.
+5. Build and test the Practice plugin candidate in a disposable local environment.
+6. Add Crystal PvP only after Practice is stable.
 
 ## Safety
 Never commit credentials, forwarding secrets, API tokens, player personal data or production database dumps.
