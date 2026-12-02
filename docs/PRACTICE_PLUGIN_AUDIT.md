@@ -217,4 +217,25 @@ Start once with only the three required dependencies and NexPractice; do not add
 - [ ] Restart twice and verify arena recovery completes before queues/matchmaking are enabled.
 - [ ] Keep the server bound to 127.0.0.1; no public ports, no production credentials, no valuable inventories.
 
+## Reproducible CI build prepared — 2026-12-02
+
+A manual GitHub Actions workflow has been added at `.github/workflows/build-nexpractice.yml`.
+
+- It checks out the exact upstream NexPractice source commit `bc88812c66d0244c846622dc3843ee91a0fbde27`, rather than a moving branch.
+- It provisions Temurin JDK 21 for compilation. This matches the source's Java toolchain and `options.release = 21`; the eventual Paper 26.3 server still runs on Java 25.
+- It provisions Gradle 9.3.0 directly through the official Gradle Actions setup action. This avoids relying on the upstream wrapper JAR, which was not returned by the repository file endpoint.
+- It applies a guarded, temporary patch to the checked-out upstream `build.gradle`, explicitly pinning both FAWE compile modules to 2.16.3. It fails if either expected source line is missing or duplicated.
+- It runs `dependencyInsight` for both FAWE modules and fails unless the resolved version output contains 2.16.3.
+- It runs `gradle clean build`, which also runs the project's configured build checks and Shadow JAR task.
+- It uploads the non-plain plugin JAR, dependency-resolution reports, and a metadata file containing the source commit, toolchain versions and artifact SHA-256. The artifact expires after 14 days.
+- It is manual-only (`workflow_dispatch`); it does not publish a JAR to the repository, release page or any server.
+
+### Important limits
+
+The workflow file has been committed and fetch-verified, but no workflow run has been started from this chat. Therefore there is no built JAR, build result, dependency resolution log or artifact yet. The build must pass before the JAR can be treated as a test candidate. A successful compile is still not a Paper 26.3 runtime compatibility or security approval.
+
+### How to run it later
+
+In the VEXARION GitHub repository, open **Actions → Build NexPractice test artifact → Run workflow**. Wait for the job to complete. If successful, download the artifact named `nexpractice-1.0.0-paper-26.3-test` from that run and verify the SHA-256 in `build-metadata.txt`. Do not commit the JAR or dependency binaries into the public source repository.
+
 
