@@ -19,7 +19,6 @@
 - [ ] Install/select Java 25 on the development PC
 - [ ] Run the local Paper server and verify local client connection
 - [ ] Resolve candidate blockers and select a plugin after local testing
-- [ ] Set up local Paper server
 - [ ] Build lobby and duel arena
 - [ ] Configure kits and match flow
 - [ ] Add statistics and basic leaderboards
