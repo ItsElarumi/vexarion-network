@@ -87,3 +87,42 @@ Concerns:
 ## Scope and limitations
 
 This is a preliminary compatibility and source-sampling review, not a full security audit, penetration test, malware scan or runtime test. A listed Minecraft version is a maintainer compatibility claim; it is not proof that every feature works on every server build. No JAR was downloaded or executed, no server was installed, and no hosting/domain purchase was made.
+
+## Deeper PvP+ source review — 2026-12-02
+
+The following findings were confirmed by reading the current `master` source files, not inferred from the README. Source reviewed: `ArenaSnapshot.java`, `ArenaSerializer.java`, `FightManager.java`, `FightListener.java`, `ArenaCommand.java`, `KitCommand.java`, `CommandSystem.java`, and `plugin.yml`.
+
+### Confirmed blockers and risks
+
+| Severity | Finding | Evidence and impact | Required action |
+|---|---|---|---|
+| **Critical for destructible/stateful maps** | Arena snapshots do not preserve block-entity state | `ArenaSnapshot.BlockEntry` contains only `BlockData`. Capture reads `block.getBlockData()`; restore calls only `setBlockData(...)`. `ArenaSerializer` persists only `blockData().getAsString()`. Its `addEntry(..., BlockState blockState)` method ignores the supplied `BlockState`. Chest/container inventories, sign text and other tile-state data therefore are not restored by this snapshot path. | Do not use maps with containers, signs or other block entities until fixed and regression-tested. Prefer a complete snapshot format that stores and restores supported `BlockState`/tile-state data as well as `BlockData`. |
+| **High if connected to a hub/shared world** | Fight lifecycle clears player inventories without restoring prior contents | `FightManager.setupPlayer` clears inventory before applying the kit. `leaveFight` and `cleanupFight` clear inventory again. The inspected lifecycle does not capture and restore the player's pre-match inventory, armour or offhand. | Run only in a dedicated Practice world/server with no valuable player inventory, or add a tested player-state snapshot/restore system before any shared-hub integration. Test disconnect and crash recovery too. |
+| **High — disconnect lifecycle** | Disconnects are handled only while the fight is ACTIVE | `FightListener.onQuit` calls `handleDeath` only when state equals `ACTIVE`. A participant disconnecting during `COUNTDOWN` or `BETWEEN_ROUNDS` is not eliminated by this handler. The inspected code has no corresponding participant cleanup in those states; offline players are skipped during setup, which can leave a team member counted as alive and stall a match. | Handle quit in every non-ended fight state, remove/eliminate the participant safely, resolve the winner if needed, and add reconnect/crash tests. |
+| **Medium — permission granularity** | Admin commands share one generic permission node | `plugin.yml` applies `permission.node` (default `op`) to `/arena`, `/kit` and `/pvpsettings`; these commands have no distinct permission nodes per operation. Player-facing `/party`, `/duel`, `/queue`, `/spectate` and `/leavefight` have no explicit descriptor permission, which may be intentional. | Keep the generic admin node restricted to operators. Before staff delegation, introduce granular permissions and test every subcommand and GUI action with non-op accounts. |
+| **Medium — input/path hardening** | Arena and kit names are used directly in data-file paths | `ArenaSerializer.fileFor` and `KitSerializer.fileFor` append user-supplied names to files under plugin data folders without visible filename validation in the inspected command path. Admin permission is a mitigating control, but path traversal and invalid filenames should still be rejected. | Restrict names to a short allowlist such as letters, digits, underscore and hyphen; reject separators, dots-only names, reserved names and excessive length. Resolve canonical paths and verify they remain inside the intended data directory. |
+
+### Additional implementation observations
+
+- `FightManager.startFight` marks the supplied arena in use but does not itself reject an arena that is already in use. The arena-selection paths must be checked for race conditions and direct-selection bypasses; add an explicit in-use guard at the fight entry point.
+- `ArenaSnapshot.capture` stores a full cuboid in a `HashMap<Location, ...>`. There is no visible volume cap in the reviewed method. Very large admin-defined regions could create memory and tick-time spikes. Add a maximum block count and report estimated capture cost before saving.
+- `ArenaSerializer` writes snapshots synchronously to a compressed file. Large arenas may stall the main server thread during save. Measure this on the target PC and consider safe asynchronous file I/O only after Bukkit world/block access has been completed on the main thread.
+- The inspected `CommandSystem.execute` runs a matching command but falls through to `return false`; check whether Bukkit consequently treats successful commands as unhandled and emits usage/fallback behaviour.
+- The plugin descriptor uses the generic node as the default operator permission for the three administrative command roots. Do not grant `permission.node` to ordinary players.
+
+### Revised decision
+
+**PvP+ remains a no-go for any live or shared-world deployment.** The arena snapshot defect is directly confirmed in both capture/restore and disk serialization. Inventory clearing and disconnect-state handling add further reasons to keep it isolated.
+
+It may still be used for a disposable, empty-inventory local prototype only if the test is explicitly limited to basic duel flow and non-stateful arena blocks. Do not treat a successful duel as acceptance of arena integrity, player-state safety or disconnect handling. No plugin JAR has been downloaded or executed, and no runtime tests have been performed.
+
+### Source references
+
+- [ArenaSnapshot.java](https://github.com/Tutla-Studios/PvP-Plus/blob/master/src/main/java/net/tutla/pvpPlus/arena/ArenaSnapshot.java)
+- [ArenaSerializer.java](https://github.com/Tutla-Studios/PvP-Plus/blob/master/src/main/java/net/tutla/pvpPlus/arena/ArenaSerializer.java)
+- [FightManager.java](https://github.com/Tutla-Studios/PvP-Plus/blob/master/src/main/java/net/tutla/pvpPlus/fight/FightManager.java)
+- [FightListener.java](https://github.com/Tutla-Studios/PvP-Plus/blob/master/src/main/java/net/tutla/pvpPlus/listener/FightListener.java)
+- [plugin.yml](https://github.com/Tutla-Studios/PvP-Plus/blob/master/src/main/resources/plugin.yml)
+- [ArenaCommand.java](https://github.com/Tutla-Studios/PvP-Plus/blob/master/src/main/java/net/tutla/pvpPlus/commandSystem/command/ArenaCommand.java)
+- [KitSerializer.java](https://github.com/Tutla-Studios/PvP-Plus/blob/master/src/main/java/net/tutla/pvpPlus/kit/KitSerializer.java)
+
