@@ -232,7 +232,7 @@ A manual GitHub Actions workflow has been added at `.github/workflows/build-nexp
 
 ### Important limits
 
-The workflow file has been committed and fetch-verified, but no workflow run has been started from this chat. Therefore there is no built JAR, build result, dependency resolution log or artifact yet. The build must pass before the JAR can be treated as a test candidate. A successful compile is still not a Paper 26.3 runtime compatibility or security approval.
+The manual workflow has since completed successfully. See the dated **First reproducible NexPractice build — SUCCESS** section below for the run ID, artifact and checksums. The successful compile/package is still not a Paper 26.3 runtime compatibility or security approval.
 
 ### How to run it later
 
@@ -249,7 +249,7 @@ The reproducible build workflow was reviewed against the upstream NexPractice Gr
 - GitHub Actions references were refreshed to checkout 7.0.1, setup-java 6.2.0 and upload-artifact 7.0.2; Gradle setup-gradle remains on major 6. The build workflow grants only `contents: read`, disables persisted checkout credentials, and uses the basic Gradle cache provider.
 - Action references currently use release tags, not full commit-SHA pins. For stronger supply-chain immutability, pin each third-party action to a verified full commit SHA or adopt GitHub's workflow dependency lockfile protection before treating this as production CI.
 
-The CI workflow is still manual-only. No workflow run or artifact has been verified from this chat. The build must pass, and the resulting plugin must still pass the local Paper 26.3 runtime acceptance tests.
+The CI workflow remains manual-only. Its first run succeeded and produced a retained test artifact; the resulting plugin must still pass the local Paper 26.3 runtime acceptance tests.
 
 ## First reproducible NexPractice build — SUCCESS — 2026-12-02
 
