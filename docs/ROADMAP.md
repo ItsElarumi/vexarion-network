@@ -16,9 +16,12 @@
 - [x] Document initial technical architecture and security baseline
 - [x] Complete preliminary PvP plugin compatibility/source-sampling audit
 - [x] Prepare checksum-verified local Paper bootstrap script and Windows setup guide
+- [x] Prepare reproducible NexPractice CI build workflow and dependency pins
+- [ ] Run the NexPractice CI build and verify the artifact checksum
 - [ ] Install/select Java 25 on the development PC
 - [ ] Run the local Paper server and verify local client connection
-- [ ] Resolve candidate blockers and select a plugin after local testing
+- [ ] Verify required dependencies and NexPractice on Paper 26.3
+- [ ] Complete Practice match, arena-reset and restart acceptance tests
 - [ ] Build lobby and duel arena
 - [ ] Configure kits and match flow
 - [ ] Add statistics and basic leaderboards
