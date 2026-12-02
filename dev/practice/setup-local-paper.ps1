@@ -21,9 +21,13 @@ if ($javaVersion -notmatch '"25\.') {
     throw "This prototype targets Java 25. Detected: $javaVersion. Install/select Java 25 before continuing."
 }
 
-New-Item -ItemType Directory -Force -Path $Root | Out-Null
-if (Test-Path $JarPath) {
-    throw "paper.jar already exists. The script will not overwrite it. Move it aside or verify it manually before retrying."
+if (Test-Path $Root) {
+    $existingItems = @(Get-ChildItem -LiteralPath $Root -Force)
+    if ($existingItems.Count -gt 0) {
+        throw "The target directory already contains files. The script will not overwrite existing server data: $Root"
+    }
+} else {
+    New-Item -ItemType Directory -Force -Path $Root | Out-Null
 }
 
 $headers = @{ "User-Agent" = "VEXARION-Practice-Prototype/1.0 (local development)" }
