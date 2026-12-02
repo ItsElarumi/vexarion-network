@@ -186,10 +186,18 @@ h1{font-size:clamp(66px,10.5vw,142px);line-height:.77;letter-spacing:-.025em;mar
   .mode-info>p:last-child{max-width:285px;padding-right:28px;font-size:12px;line-height:1.75}
   .mode-arrow{right:17px;bottom:17px;width:32px;height:32px;display:grid;place-items:center;border:1px solid #f0444b55;background:#f0444b0b;font-size:18px}
   .section-footnote{font-size:8px;line-height:1.8;letter-spacing:.1em}
-  .identity-section{grid-template-columns:1fr;padding:65px 24px;gap:10px}
-  .identity-mark{min-height:245px}
-  .identity-mark img{width:45%}
-  .identity-copy h2{font-size:68px}
+  .identity-section{grid-template-columns:1fr;padding:72px 22px 78px;gap:0}
+  .identity-mark{min-height:205px;margin-bottom:18px}
+  .identity-mark:before{width:66%;border-color:#f0444b32}
+  .identity-mark:after{width:49%;border-color:#ffffff24}
+  .identity-mark img{width:clamp(128px,40vw,178px);filter:drop-shadow(0 0 32px #f0444b35)}
+  .identity-copy{max-width:100%}
+  .identity-copy .eyebrow{margin-bottom:19px}
+  .identity-copy h2{font-size:clamp(54px,13vw,72px);line-height:.88;letter-spacing:-.035em;margin-bottom:22px}
+  .identity-copy>p:not(.eyebrow){font-size:13px;line-height:1.85;max-width:100%}
+  .values{display:grid;grid-template-columns:1fr;gap:8px;margin-top:24px;padding-top:18px}
+  .values span{display:flex;align-items:center;min-height:43px;padding:0 13px;border:1px solid #3b3541;border-left:2px solid var(--red);background:#ffffff04;font-size:9px;letter-spacing:.13em}
+  .values span::first-letter{color:var(--red)}
   .status-section{padding:70px 18px}
   .status-panel{grid-template-columns:1fr;padding:28px 20px;gap:24px}
   .status-copy h2{font-size:59px}
