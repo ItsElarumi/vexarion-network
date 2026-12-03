@@ -278,3 +278,9 @@ h1{font-size:clamp(66px,10.5vw,142px);line-height:.77;letter-spacing:-.025em;mar
  .profile-preview h2{font-size:30px}
  .footer-links{order:4;flex-basis:100%}
 }
+
+/* Accessibility: consistent keyboard focus visibility */
+:focus-visible{
+  outline:3px solid var(--red);
+  outline-offset:4px;
+}
