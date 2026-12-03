@@ -15,6 +15,7 @@ EXPECTED = [
     "rules.html",
     "leaderboards.html",
     "profile.html",
+    "network.html",
 ]
 
 errors = 0
