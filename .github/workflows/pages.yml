@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - "website/**"
+      - "scripts/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -25,6 +26,9 @@ jobs:
         with:
           ref: main
           persist-credentials: false
+
+      - name: Audit website
+        run: python3 scripts/audit_website.py
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
